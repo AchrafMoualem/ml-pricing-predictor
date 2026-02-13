@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dynamic Pricing Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            padding: 45px;
+            max-width: 750px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            color: #0a0a0a;
+            margin-bottom: 8px;
+            font-size: 32px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #78716c;
+            font-size: 15px;
+            font-weight: 400;
+        }
+
+        .info-box {
+            background: #fafaf9;
+            border-left: 4px solid #292524;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 5px;
+            font-size: 13px;
+            color: #44403c;
+            line-height: 1.5;
+        }
+
+        .info-box strong {
+            color: #0a0a0a;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0a0a0a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e7e5e4;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1c1917;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 11px 14px;
+            border: 2px solid #d6d3d1;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s ease;
+            background: #ffffff;
+            color: #1c1917;
+            font-family: inherit;
+        }
+
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #0a0a0a;
+            box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.08);
+            background: #fafaf9;
+        }
+
+        input[type="number"]::placeholder {
+            color: #a8a29e;
+        }
+
+        select option {
+            padding: 5px;
+            color: #1c1917;
+        }
+
+        .slider-group {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #d6d3d1;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0a0a0a;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0a0a0a;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type="range"]::-moz-range-thumb:hover {
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .slider-value {
+            background: #f5f5f4;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-weight: 600;
+            color: #1c1917;
+            min-width: 60px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 35px;
+            position: sticky;
+            bottom: -45px;
+            background: #ffffff;
+            padding-top: 15px;
+        }
+
+        button {
+            flex: 1;
+            padding: 13px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: opacity 0.2s ease;
+        }
+
+        .btn-predict {
+            background: #0a0a0a;
+            color: #ffffff;
+        }
+
+        .btn-predict:hover:not(:disabled) {
+            opacity: 0.85;
+        }
+
+        .btn-predict:active:not(:disabled) {
+            opacity: 0.7;
+        }
+
+        .btn-clear {
+            background: #f5f5f4;
+            color: #1c1917;
+            border: 2px solid #d6d3d1;
+        }
+
+        .btn-clear:hover:not(:disabled) {
+            background: #e7e5e4;
+            border-color: #a8a29e;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.success {
+            background: #fafaf9;
+            border: 2px solid #292524;
+        }
+
+        .result.error {
+            background: #fafaf9;
+            border: 2px solid #dc2626;
+        }
+
+        .result-label {
+            color: #78716c;
+            font-size: 13px;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .prediction-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #0a0a0a;
+        }
+
+        .result.error .prediction-value {
+            color: #dc2626;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #e7e5e4;
+            border-top: 3px solid #0a0a0a;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .loading p {
+            color: #78716c;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+
+            .prediction-value {
+                font-size: 28px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            button {
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Dynamic Pricing Predictor</h1>
+            <p class="subtitle">ML-powered price prediction system</p>
+        </div>
+
+        <div class="info-box">
+            <strong>How to use:</strong> Enter your feature values below
+            and click "Predict" to get the model's price recommendation.
+        </div>
+
+        <form id="predictionForm">
+            <!-- Numeric Features Section -->
+            <div class="form-section">
+                <div class="section-title">Numeric Features</div>
+
+                <div class="form-group">
+                    <label for="demand_index">Demand Index (0-100)</label>
+                    <div class="slider-group">
+                        <input type="range" id="demand_index" name="demand_index"
+                               min="0" max="100" step="0.1" value="50">
+                        <span class="slider-value"><span id="demand_index_val">50</span></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="time_slot">Time Slot: Hour (0-23)</label>
+                    <div class="slider-group">
+                        <input type="range" id="time_slot" name="time_slot"
+                               min="0" max="23" step="1" value="12">
+                        <span class="slider-value"><span id="time_slot_val">12</span></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="day_of_week">Day of Week</label>
+                    <select id="day_of_week" name="day_of_week" required>
+                        <option value="">Select Day</option>
+                        <option value="Sunday">Sunday</option>
+                        <option value="Monday">Monday</option>
+                        <option value="Tuesday">Tuesday</option>
+                        <option value="Wednesday" selected>Wednesday</option>
+                        <option value="Thursday">Thursday</option>
+                        <option value="Friday">Friday</option>
+                        <option value="Saturday">Saturday</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="competition_pressure">Competition Pressure (0-2)</label>
+                    <div class="slider-group">
+                        <input type="range" id="competition_pressure" name="competition_pressure"
+                               min="0" max="2" step="0.01" value="1">
+                        <span class="slider-value"><span id="competition_pressure_val">1.00</span></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="operational_cost">Operational Cost ($)</label>
+                    <input type="number" id="operational_cost" name="operational_cost" 
+                           min="0" max="300" step="0.01" value="150" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="seasonality_index">Seasonality Index (0-2)</label>
+                    <div class="slider-group">
+                        <input type="range" id="seasonality_index" name="seasonality_index"
+                               min="0" max="2" step="0.01" value="1">
+                        <span class="slider-value"><span id="seasonality_index_val">1.00</span></span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="marketing_intensity">Marketing Intensity (0-1)</label>
+                    <div class="slider-group">
+                        <input type="range" id="marketing_intensity" name="marketing_intensity"
+                               min="0" max="1" step="0.01" value="0.5">
+                        <span class="slider-value"><span id="marketing_intensity_val">0.50</span></span>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="button-group">
+                <button type="submit" class="btn-predict">Predict Price</button>
+                <button type="reset" class="btn-clear">Clear Form</button>
+            </div>
+        </form>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing features...</p>
+        </div>
+
+        <div class="result" id="result">
+            <div class="result-label">Predicted Dynamic Price:</div>
+            <div class="prediction-value" id="predictionValue">$0.00</div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('predictionForm');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+        const predictionValue = document.getElementById('predictionValue');
+
+        const sliders = {
+            'demand_index': { element: document.getElementById('demand_index'), display: document.getElementById('demand_index_val'), decimals: 0 },
+            'time_slot': { element: document.getElementById('time_slot'), display: document.getElementById('time_slot_val'), decimals: 0 },
+            'competition_pressure': { element: document.getElementById('competition_pressure'), display: document.getElementById('competition_pressure_val'), decimals: 2 },
+            'seasonality_index': { element: document.getElementById('seasonality_index'), display: document.getElementById('seasonality_index_val'), decimals: 2 },
+            'marketing_intensity': { element: document.getElementById('marketing_intensity'), display: document.getElementById('marketing_intensity_val'), decimals: 2 }
+        };
+
+        Object.entries(sliders).forEach(([name, { element, display, decimals }]) => {
+            display.textContent = parseFloat(element.value).toFixed(decimals);
+
+            element.addEventListener('input', (e) => {
+                display.textContent = parseFloat(e.target.value).toFixed(decimals);
+            });
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            try {
+                const data = {
+                    demand_index: parseFloat(document.getElementById('demand_index').value),
+                    time_slot: parseFloat(document.getElementById('time_slot').value),
+                    day_of_week: document.getElementById('day_of_week').value,
+                    competition_pressure: parseFloat(document.getElementById('competition_pressure').value),
+                    operational_cost: parseFloat(document.getElementById('operational_cost').value),
+                    seasonality_index: parseFloat(document.getElementById('seasonality_index').value),
+                    marketing_intensity: parseFloat(document.getElementById('marketing_intensity').value)
+                };
+
+                loading.classList.add('active');
+                result.classList.remove('success', 'error');
+                result.style.display = 'none';
+
+                const response = await fetch('http://127.0.0.1:5000/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                loading.classList.remove('active');
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || `Server error: ${response.status}`);
+                }
+
+                const responseData = await response.json();
+                const prediction = responseData.prediction;
+
+                predictionValue.textContent = `$${prediction.toFixed(2)}`;
+                result.classList.add('success');
+                result.style.display = 'block';
+
+            } catch (error) {
+                loading.classList.remove('active');
+                result.classList.add('error');
+                result.style.display = 'block';
+                predictionValue.textContent = `❌ ${error.message}`;
+                console.error('Error:', error);
+            }
+        });
+
+        form.addEventListener('reset', () => {
+            setTimeout(() => {
+                result.style.display = 'none';
+            }, 0);
+        });
+    </script>
+</body>
+</html>
